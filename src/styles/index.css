@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #1E293B;
+    background-color: #F8FAFC;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #F8FAFC;
+    color: #1E293B;
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  .eco-card {
+    @apply rounded-xl border border-[#E2E8F0] bg-white shadow-card;
+  }
+
+  .eco-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#14532D] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#166534] focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .eco-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#16A34A] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#15803D] focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .eco-btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#1E293B] transition-colors hover:border-[#16A34A] hover:bg-[#F0FDF4] hover:text-[#14532D] focus:outline-none focus:ring-2 focus:ring-[#22C55E] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+}
