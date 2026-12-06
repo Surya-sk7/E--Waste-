@@ -1,8 +1,8 @@
-import laptopImg from '../assets/device-laptop.svg';
-import phoneImg from '../assets/device-phone.svg';
-import desktopImg from '../assets/cat-desktop.svg';
-import printerImg from '../assets/cat-printer.svg';
-import tvImg from '../assets/cat-tv.svg';
+import laptopImg from '../assets/cat-laptop.jpg';
+import phoneImg from '../assets/device-phone.jpg';
+import desktopImg from '../assets/cat-desktop.jpg';
+import printerImg from '../assets/cat-printer.jpg';
+import tvImg from '../assets/cat-tv.jpg';
 import {
   AdminAuditLog,
   AdminBadgeItem,

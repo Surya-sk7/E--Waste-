@@ -1,15 +1,15 @@
-import accessoriesImg from '../assets/cat-accessories.svg';
-import applianceImg from '../assets/cat-appliance.svg';
-import cablesImg from '../assets/cat-cables.svg';
-import desktopImg from '../assets/cat-desktop.svg';
-import printerImg from '../assets/cat-printer.svg';
-import tabletImg from '../assets/cat-tablet.svg';
-import tvImg from '../assets/cat-tv.svg';
-import laptopImg from '../assets/device-laptop.svg';
-import phoneImg from '../assets/device-phone.svg';
-import serverImg from '../assets/device-server.svg';
-import heroImg from '../assets/hero-ewaste.svg';
-import recyclerImg from '../assets/recycler-facility.svg';
+import accessoriesImg from '../assets/cat-accessories.jpg';
+import applianceImg from '../assets/cat-appliance.jpg';
+import cablesImg from '../assets/cat-cables.jpg';
+import desktopImg from '../assets/cat-desktop.jpg';
+import printerImg from '../assets/cat-printer.jpg';
+import tabletImg from '../assets/cat-tablet.jpg';
+import tvImg from '../assets/cat-tv.jpg';
+import laptopImg from '../assets/cat-laptop.jpg';
+import phoneImg from '../assets/device-phone.jpg';
+import serverImg from '../assets/device-server.jpg';
+import heroImg from '../assets/hero-ewaste.jpg';
+import recyclerImg from '../assets/recycler-facility.jpg';
 import {
   AwarenessArticle,
   CategoryShowcaseItem,

@@ -1,4 +1,4 @@
-import heroImg from '../assets/hero-ewaste.svg';
+import heroImg from '../assets/hero-ewaste.jpg';
 import {
   CollectorAssignment,
   CollectorNotification,

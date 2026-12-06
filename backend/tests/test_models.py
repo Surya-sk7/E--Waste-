@@ -49,6 +49,9 @@ EXPECTED_TABLES = {
     "revoked_tokens",
     "auth_tokens",
     "collector_profiles",
+    "reward_rules",
+    "audit_logs",
+    "complaints",
 }
 
 

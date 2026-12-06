@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import uuid
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
-from sqlalchemy import ForeignKey, Index, Integer, String, Uuid
+from sqlalchemy import ForeignKey, Index, Integer, String, Uuid, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base, TimestampMixin, enum_column
@@ -16,11 +16,20 @@ if TYPE_CHECKING:
 
 
 class Reward(Base, TimestampMixin):
-    """Tracks EcoPoints earned, redeemed, or awarded via referrals/bonuses."""
+    """Tracks EcoPoints earned or redeemed with duplicate-order allocation protection."""
 
     __tablename__ = "rewards"
     __table_args__ = (
         Index("ix_rewards_user_created", "user_id", "created_at"),
+        Index(
+            "uq_rewards_unique_order_earned",
+            "user_id",
+            "order_id",
+            "reward_type",
+            unique=True,
+            postgresql_where=text("order_id IS NOT NULL"),
+            sqlite_where=text("order_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -33,6 +42,17 @@ class Reward(Base, TimestampMixin):
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
+    )
+    order_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("orders.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    rule_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("reward_rules.id", ondelete="SET NULL"),
+        nullable=True,
     )
     points: Mapped[int] = mapped_column(Integer, nullable=False)
     reward_type: Mapped[RewardType] = mapped_column(

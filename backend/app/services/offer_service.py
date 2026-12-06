@@ -21,6 +21,7 @@ from app.models.offer import Offer
 from app.models.order import Order
 from app.models.user import User
 from app.schemas.offer import OfferCreate
+from app.services import notification_service
 
 _BIDDABLE_LISTING_STATUSES = {ListingStatus.ACTIVE, ListingStatus.UNDER_OFFER}
 
@@ -109,6 +110,18 @@ def submit_offer(db: Session, *, buyer: User, payload: OfferCreate) -> Offer:
         if listing.status == ListingStatus.ACTIVE:
             listing.status = ListingStatus.UNDER_OFFER
 
+        db.flush()
+        notification_service.notify_user(
+            db,
+            user_id=listing.user_id,
+            notification_type="offer",
+            reference_id=offer.id,
+            title="New Offer Received",
+            message=(
+                f"{buyer.full_name} submitted an offer of INR {payload.offered_price} "
+                f"for '{listing.product_name}'."
+            ),
+        )
         db.commit()
         return _get_offer_with_relations(db, offer.id)
     except IntegrityError as exc:
@@ -256,6 +269,15 @@ def accept_offer(db: Session, *, offer_id: uuid.UUID, seller: User) -> Offer:
         offer.responded_at = now
 
         # Auto-reject competing pending offers on the same listing
+        competing_buyer_ids = list(
+            db.scalars(
+                select(Offer.buyer_id).where(
+                    Offer.listing_id == listing.id,
+                    Offer.id != offer.id,
+                    Offer.offer_status == OfferStatus.PENDING,
+                )
+            ).all()
+        )
         db.execute(
             update(Offer)
             .where(
@@ -271,6 +293,23 @@ def accept_offer(db: Session, *, offer_id: uuid.UUID, seller: User) -> Offer:
         )
 
         listing.status = ListingStatus.ACCEPTED
+        notification_service.notify_user(
+            db,
+            user_id=offer.buyer_id,
+            notification_type="offer",
+            reference_id=offer.id,
+            title="Offer Accepted",
+            message=f"Your offer of INR {offer.offered_price} for '{listing.product_name}' was accepted.",
+        )
+        for comp_buyer_id in competing_buyer_ids:
+            notification_service.notify_user(
+                db,
+                user_id=comp_buyer_id,
+                notification_type="offer",
+                reference_id=offer.id,
+                title="Offer Update",
+                message=f"Seller accepted another offer for '{listing.product_name}'.",
+            )
         db.commit()
         return _get_offer_with_relations(db, offer.id)
     except Exception:
@@ -322,6 +361,14 @@ def reject_offer(
         if remaining_pending is None and listing.status == ListingStatus.UNDER_OFFER:
             listing.status = ListingStatus.ACTIVE
 
+        notification_service.notify_user(
+            db,
+            user_id=offer.buyer_id,
+            notification_type="offer",
+            reference_id=offer.id,
+            title="Offer Rejected",
+            message=f"Your offer for '{listing.product_name}' was declined by the seller.",
+        )
         db.commit()
         return _get_offer_with_relations(db, offer.id)
     except Exception:

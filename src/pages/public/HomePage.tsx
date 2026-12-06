@@ -120,7 +120,7 @@ export const HomePage: React.FC = () => {
             <div className="eco-card overflow-hidden p-4">
               <img
                 src={PLACEHOLDER_IMAGES.hero}
-                alt="EcoExchange AI electronics recycling illustration"
+                alt="EcoExchange AI electronics recycling and refurbishment workbench"
                 className="h-64 w-full rounded-xl bg-[#F0FDF4] object-cover sm:h-72"
               />
               <div className="mt-4 grid grid-cols-2 gap-3">

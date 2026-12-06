@@ -1,5 +1,28 @@
 """Pydantic schemas for request validation and response serialization."""
 
+from app.schemas.admin import (
+    AdminAnalyticsResponse,
+    AdminCategoryStat,
+    AdminComplaintStatusUpdateRequest,
+    AdminDashboardResponse,
+    AdminListingListResponse,
+    AdminListingModerationRequest,
+    AdminListingSummary,
+    AdminMonthlyTrendPoint,
+    AdminOrderListResponse,
+    AdminOrderSummary,
+    AdminPendingRecyclerListResponse,
+    AdminPickupListResponse,
+    AdminPickupSummary,
+    AdminTransactionStats,
+    AdminUserListResponse,
+    AdminUserSummary,
+    AuditLogListResponse,
+    AuditLogPublic,
+    ComplaintCreate,
+    ComplaintListResponse,
+    ComplaintPublic,
+)
 from app.schemas.ai import (
     AIAssistantRequest,
     AIAssistantResponse,
@@ -52,11 +75,17 @@ from app.schemas.listing import (
     ListingSortBy,
     ListingUpdate,
 )
+from app.schemas.certificate import (
+    CertificateListResponse,
+    CertificatePublic,
+    CertificateVerifyResponse,
+)
 from app.schemas.marketplace import (
     MarketplaceListingPublic,
     MarketplaceListResponse,
     MarketplaceSellerPrivacyView,
 )
+from app.schemas.notification import NotificationListResponse, NotificationPublic
 from app.schemas.offer import (
     OfferBuyerSummary,
     OfferCreate,
@@ -97,6 +126,14 @@ from app.schemas.recycler import (
     RecyclerRegisterResponse,
 )
 from app.schemas.review import ReviewCreate, ReviewListResponse, ReviewPublic
+from app.schemas.reward import (
+    RewardEntryPublic,
+    RewardHistoryResponse,
+    RewardRuleCreate,
+    RewardRulePublic,
+    RewardRuleUpdate,
+    RewardSummaryResponse,
+)
 
 __all__ = [
     "APIResponse",
@@ -180,4 +217,36 @@ __all__ = [
     "ImpactItemBreakdown",
     "ImpactItemInput",
     "RecyclerRecommendationItem",
+    "CertificateListResponse",
+    "CertificatePublic",
+    "CertificateVerifyResponse",
+    "NotificationListResponse",
+    "NotificationPublic",
+    "RewardEntryPublic",
+    "RewardHistoryResponse",
+    "RewardRuleCreate",
+    "RewardRulePublic",
+    "RewardRuleUpdate",
+    "RewardSummaryResponse",
+    "AdminAnalyticsResponse",
+    "AdminCategoryStat",
+    "AdminComplaintStatusUpdateRequest",
+    "AdminDashboardResponse",
+    "AdminListingListResponse",
+    "AdminListingModerationRequest",
+    "AdminListingSummary",
+    "AdminMonthlyTrendPoint",
+    "AdminOrderListResponse",
+    "AdminOrderSummary",
+    "AdminPendingRecyclerListResponse",
+    "AdminPickupListResponse",
+    "AdminPickupSummary",
+    "AdminTransactionStats",
+    "AdminUserListResponse",
+    "AdminUserSummary",
+    "AuditLogListResponse",
+    "AuditLogPublic",
+    "ComplaintCreate",
+    "ComplaintListResponse",
+    "ComplaintPublic",
 ]

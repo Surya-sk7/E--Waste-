@@ -24,6 +24,7 @@ from app.schemas.collector import (
     CollectorPublic,
     CollectorRegisterRequest,
 )
+from app.services import audit_service, notification_service
 from app.services.storage_service import get_storage_service
 
 
@@ -235,6 +236,23 @@ def admin_approve_collector(
     if notes is not None:
         profile.verification_notes = notes.strip() or None
 
+    notification_service.notify_user(
+        db,
+        user_id=profile.user_id,
+        notification_type="verification",
+        reference_id=profile.id,
+        title="Collector Verification Approved",
+        message="Your collection partner profile has been verified and is eligible for pickup assignments.",
+    )
+    audit_service.record_admin_action(
+        db,
+        admin_user=admin_user,
+        action="COLLECTOR_VERIFIED",
+        entity_type="collector_profile",
+        entity_id=profile.id,
+        summary=f"Approved verification for collector user {profile.user_id}.",
+        details={"notes": profile.verification_notes},
+    )
     db.commit()
     return _get_profile_with_user(db, profile.id)
 
@@ -255,6 +273,23 @@ def admin_reject_collector(
     profile.verified_by_admin_id = None
     profile.verification_notes = reason.strip()
 
+    notification_service.notify_user(
+        db,
+        user_id=profile.user_id,
+        notification_type="verification",
+        reference_id=profile.id,
+        title="Collector Verification Rejected",
+        message=f"Your collector verification request was rejected: {profile.verification_notes}",
+    )
+    audit_service.record_admin_action(
+        db,
+        admin_user=admin_user,
+        action="COLLECTOR_REJECTED",
+        entity_type="collector_profile",
+        entity_id=profile.id,
+        summary=f"Rejected verification for collector user {profile.user_id}.",
+        details={"reason": profile.verification_notes},
+    )
     db.commit()
     return _get_profile_with_user(db, profile.id)
 

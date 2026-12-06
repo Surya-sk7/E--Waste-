@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import uuid
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, Any, Dict, Optional
 
-from sqlalchemy import DateTime, ForeignKey, String, Uuid
+from sqlalchemy import Boolean, DateTime, ForeignKey, JSON, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base, TimestampMixin
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 
 
 class Certificate(Base, TimestampMixin):
-    """Platform acknowledgement certificate issued after confirmed order processing."""
+    """Platform acknowledgement certificate issued after a qualifying completed transaction."""
 
     __tablename__ = "certificates"
 
@@ -51,6 +51,15 @@ class Certificate(Base, TimestampMixin):
         default=lambda: datetime.now(timezone.utc),
         nullable=False,
         index=True,
+    )
+    is_government_issued: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+    )
+    certificate_snapshot: Mapped[Optional[Dict[str, Any]]] = mapped_column(
+        JSON,
+        nullable=True,
     )
 
     # Relationships

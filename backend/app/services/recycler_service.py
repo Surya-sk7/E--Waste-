@@ -35,6 +35,7 @@ from app.schemas.recycler import (
     RecyclerPublic,
     RecyclerRegisterRequest,
 )
+from app.services import audit_service, notification_service
 from app.services.storage_service import get_storage_service
 
 _COMPLETED_ORDER_STATUSES = {OrderStatus.COMPLETED}
@@ -395,6 +396,23 @@ def admin_approve_recycler(
     if notes is not None:
         profile.verification_notes = notes.strip() or None
 
+    notification_service.notify_user(
+        db,
+        user_id=profile.user_id,
+        notification_type="verification",
+        reference_id=profile.id,
+        title="Recycler Verification Approved",
+        message=f"Your recycler profile '{profile.business_name}' has been verified by an administrator.",
+    )
+    audit_service.record_admin_action(
+        db,
+        admin_user=admin_user,
+        action="RECYCLER_VERIFIED",
+        entity_type="recycler_profile",
+        entity_id=profile.id,
+        summary=f"Approved verification for recycler '{profile.business_name}'.",
+        details={"notes": profile.verification_notes},
+    )
     db.commit()
     db.refresh(profile)
     return profile
@@ -420,6 +438,23 @@ def admin_reject_recycler(
     profile.verified_by_admin_id = None
     profile.verification_notes = reason.strip()
 
+    notification_service.notify_user(
+        db,
+        user_id=profile.user_id,
+        notification_type="verification",
+        reference_id=profile.id,
+        title="Recycler Verification Rejected",
+        message=f"Your recycler verification was rejected: {profile.verification_notes}",
+    )
+    audit_service.record_admin_action(
+        db,
+        admin_user=admin_user,
+        action="RECYCLER_REJECTED",
+        entity_type="recycler_profile",
+        entity_id=profile.id,
+        summary=f"Rejected verification for recycler '{profile.business_name}'.",
+        details={"reason": profile.verification_notes},
+    )
     db.commit()
     db.refresh(profile)
     return profile

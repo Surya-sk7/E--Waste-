@@ -1,33 +1,43 @@
 """Business logic services package."""
 
 from app.services import (
+    admin_service,
     ai_service,
+    audit_service,
     auth_service,
+    certificate_service,
     collector_service,
     email_service,
     health_service,
     listing_service,
     marketplace_service,
+    notification_service,
     offer_service,
     order_service,
     pickup_service,
     recycler_service,
     review_service,
+    reward_service,
     storage_service,
 )
 
 __all__ = [
+    "admin_service",
     "ai_service",
+    "audit_service",
     "auth_service",
+    "certificate_service",
     "collector_service",
     "email_service",
     "health_service",
     "listing_service",
     "marketplace_service",
+    "notification_service",
     "offer_service",
     "order_service",
     "pickup_service",
     "recycler_service",
     "review_service",
+    "reward_service",
     "storage_service",
 ]

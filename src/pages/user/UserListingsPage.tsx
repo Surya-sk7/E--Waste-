@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Edit2, Eye, PlusCircle, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import laptopImg from '../../assets/device-laptop.svg';
+import laptopImg from '../../assets/cat-laptop.jpg';
 import { ConfirmationDialog } from '../../components/common/ConfirmationDialog';
 import { DashboardSectionShell } from '../../components/common/DashboardSectionShell';
 import { DataTable, TableColumn } from '../../components/common/DataTable';

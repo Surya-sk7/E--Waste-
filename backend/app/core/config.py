@@ -110,6 +110,13 @@ class Settings(BaseSettings):
     IMPACT_DEFAULT_DIVERSION_RATE: float = 0.85
     IMPACT_CATEGORY_FACTOR_OVERRIDES: Optional[str] = None
 
+    # SendGrid Email Notifications (keep secret in backend/.env)
+    SENDGRID_API_KEY: str = ""
+    SENDGRID_FROM_EMAIL: str = "no-reply@ecoexchange.ai"
+    SENDGRID_FROM_NAME: str = "EcoExchange AI"
+    SENDGRID_ENABLED: bool = False
+    SENDGRID_TIMEOUT_SECONDS: float = 8.0
+
     @computed_field  # type: ignore[prop-decorator]
     @property
     def sqlalchemy_database_uri(self) -> str:

@@ -21,6 +21,7 @@ from app.models.offer import Offer
 from app.models.order import Order
 from app.models.user import User
 from app.schemas.order import OrderCreate, OrderStatusUpdateRequest
+from app.services import certificate_service, notification_service, reward_service
 
 _CANCELLABLE_STATUSES: Set[OrderStatus] = {
     OrderStatus.PENDING,
@@ -143,6 +144,19 @@ def create_order_from_offer(db: Session, *, actor: User, payload: OrderCreate) -
         )
         db.add(order)
         listing.status = ListingStatus.SOLD
+        db.flush()
+        for party_id in {order.seller_id, order.buyer_id}:
+            notification_service.notify_user(
+                db,
+                user_id=party_id,
+                notification_type="order_status",
+                reference_id=order.id,
+                title="Order Created",
+                message=(
+                    f"Order {order.id} created for '{listing.product_name}' "
+                    f"at agreed price INR {order.agreed_price}."
+                ),
+            )
         db.commit()
         return _get_order_with_relations(db, order.id)
     except IntegrityError as exc:
@@ -273,6 +287,23 @@ def update_order_status(
 
         if listing is not None and target_status in _ORDER_TO_LISTING_STATUS:
             listing.status = _ORDER_TO_LISTING_STATUS[target_status]
+
+        if target_status != current_status:
+            item_label = listing.product_name if listing is not None else "e-waste item"
+            for party_id in {order.seller_id, order.buyer_id}:
+                notification_service.notify_user(
+                    db,
+                    user_id=party_id,
+                    notification_type="order_status",
+                    reference_id=order.id,
+                    title=f"Order Status: {target_status.value.replace('_', ' ').title()}",
+                    message=f"Order for '{item_label}' is now '{target_status.value}'.",
+                )
+
+        if target_status == OrderStatus.COMPLETED and current_status != OrderStatus.COMPLETED:
+            db.flush()
+            reward_service.award_points_for_completed_order(db, order=order)
+            certificate_service.issue_certificate_for_completed_order(db, order=order)
 
         db.commit()
         return _get_order_with_relations(db, order.id)

@@ -38,6 +38,7 @@ from app.schemas.pickup import (
     PickupPublic,
     PickupStatusUpdateRequest,
 )
+from app.services import audit_service, certificate_service, notification_service, reward_service
 from app.services.storage_service import get_storage_service
 
 _TERMINAL_PICKUP_STATUSES = {PickupStatus.COMPLETED, PickupStatus.CANCELLED}
@@ -329,6 +330,26 @@ def create_pickup_request(
         if listing is not None:
             listing.status = ListingStatus.PICKUP_SCHEDULED
 
+        db.flush()
+        for party_id in {order.seller_id, order.buyer_id}:
+            notification_service.notify_user(
+                db,
+                user_id=party_id,
+                notification_type="pickup",
+                reference_id=pickup.id,
+                title="Pickup Scheduled",
+                message=f"A pickup appointment was scheduled for order {order.id}.",
+            )
+        audit_service.record_admin_action(
+            db,
+            admin_user=admin_user,
+            action="COLLECTOR_ASSIGNED",
+            entity_type="pickup",
+            entity_id=pickup.id,
+            summary=f"Assigned collector '{collector_user.full_name}' to pickup {pickup.id}.",
+            details={"collector_id": str(collector_user.id), "order_id": str(pickup.order_id)},
+        )
+
         db.commit()
         return _get_pickup_with_relations(db, pickup.id)
     except IntegrityError as exc:
@@ -401,6 +422,35 @@ def assign_collector(
             status_val=PickupStatus.ASSIGNED,
             actor=admin_user,
             note=payload.notes or f"Assigned to collector {collector_user.full_name}.",
+        )
+
+        notification_service.notify_user(
+            db,
+            user_id=collector_user.id,
+            notification_type="pickup",
+            reference_id=pickup.id,
+            title="New Pickup Assignment",
+            message=f"You have been assigned pickup {pickup.id} at {pickup.pickup_address}.",
+        )
+        linked_order = db.scalar(select(Order).where(Order.id == pickup.order_id))
+        if linked_order is not None:
+            notification_service.notify_user(
+                db,
+                user_id=linked_order.seller_id,
+                notification_type="pickup",
+                reference_id=pickup.id,
+                title="Collector Assigned",
+                message=f"Collector {collector_user.full_name} has been assigned to your pickup.",
+            )
+
+        audit_service.record_admin_action(
+            db,
+            admin_user=admin_user,
+            action="COLLECTOR_ASSIGNED",
+            entity_type="pickup",
+            entity_id=pickup.id,
+            summary=f"Assigned collector '{collector_user.full_name}' to pickup {pickup.id}.",
+            details={"collector_id": str(collector_user.id), "order_id": str(pickup.order_id)},
         )
 
         db.commit()
@@ -677,6 +727,7 @@ def update_pickup_status(
             if listing is not None:
                 listing.status = ListingStatus.IN_TRANSIT
         elif target == PickupStatus.COMPLETED:
+            was_completed_order = order.order_status == OrderStatus.COMPLETED
             pickup.completed_at = now
             order.order_status = OrderStatus.COMPLETED
             order.completed_at = now
@@ -690,11 +741,35 @@ def update_pickup_status(
                 )
                 if collector_profile is not None:
                     collector_profile.completed_pickups_count += 1
+            if not was_completed_order:
+                db.flush()
+                reward_service.award_points_for_completed_order(db, order=order)
+                certificate_service.issue_certificate_for_completed_order(db, order=order)
         elif target == PickupStatus.CANCELLED:
             if order.order_status not in {OrderStatus.COMPLETED, OrderStatus.CANCELLED}:
                 order.order_status = OrderStatus.CONFIRMED
                 if listing is not None:
                     listing.status = ListingStatus.SOLD
+
+        for party_id in {order.seller_id, order.buyer_id}:
+            notification_service.notify_user(
+                db,
+                user_id=party_id,
+                notification_type="pickup",
+                reference_id=pickup.id,
+                title=f"Pickup Update: {target.value.replace('_', ' ').title()}",
+                message=f"Pickup status for order {order.id} updated to '{target.value}'.",
+            )
+
+        audit_service.record_admin_action(
+            db,
+            admin_user=admin_user,
+            action="COLLECTOR_ASSIGNED",
+            entity_type="pickup",
+            entity_id=pickup.id,
+            summary=f"Assigned collector '{collector_user.full_name}' to pickup {pickup.id}.",
+            details={"collector_id": str(collector_user.id), "order_id": str(pickup.order_id)},
+        )
 
         db.commit()
         return _get_pickup_with_relations(db, pickup.id)
