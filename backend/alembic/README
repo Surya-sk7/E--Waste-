@@ -1,0 +1,2 @@
+EcoExchange AI database migrations managed with Alembic.
+Run `alembic upgrade head` from the `backend/` directory after configuring `.env`.
